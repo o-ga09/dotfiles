@@ -1,5 +1,19 @@
+# ─── OS detection ─────────────────────────────────────────────────────────────
+# macOS と Linux(WSL Ubuntu 含む) で共通利用できるよう $OSTYPE で分岐する。
+case "$OSTYPE" in
+  darwin*) IS_MAC=1 ;;
+  linux*)  IS_LINUX=1 ;;
+esac
+
 # ─── Homebrew ─────────────────────────────────────────────────────────────────
-export PATH="/opt/homebrew/bin:/opt/homebrew/sbin:$PATH"
+if [[ -n "$IS_MAC" ]]; then
+  export PATH="/opt/homebrew/bin:/opt/homebrew/sbin:$PATH"
+elif [[ -n "$IS_LINUX" ]]; then
+  # Linuxbrew (https://docs.brew.sh/Homebrew-on-Linux)
+  if [ -x /home/linuxbrew/.linuxbrew/bin/brew ]; then
+    eval "$(/home/linuxbrew/.linuxbrew/bin/brew shellenv)"
+  fi
+fi
 
 # ─── Go ───────────────────────────────────────────────────────────────────────
 export GOPATH="$HOME/go"
@@ -14,8 +28,10 @@ export PATH="$HOME/.nodebrew/current/bin:$PATH"
 # ─── Flutter ──────────────────────────────────────────────────────────────────
 export PATH="$HOME/development/flutter/bin:$PATH"
 
-# ─── OpenSSL (homebrew) ───────────────────────────────────────────────────────
-export PATH="/opt/homebrew/opt/openssl@3/bin:$PATH"
+# ─── OpenSSL (homebrew, macOS のみ) ───────────────────────────────────────────
+if [[ -n "$IS_MAC" ]]; then
+  export PATH="/opt/homebrew/opt/openssl@3/bin:$PATH"
+fi
 
 # ─── Kubernetes ───────────────────────────────────────────────────────────────
 export KUBECONFIG=~/.kube/config
@@ -24,14 +40,22 @@ export KUBECONFIG=~/.kube/config
 export EDITOR="nvim"
 
 # ─── pnpm ─────────────────────────────────────────────────────────────────────
-export PNPM_HOME="$HOME/Library/pnpm"
+if [[ -n "$IS_MAC" ]]; then
+  export PNPM_HOME="$HOME/Library/pnpm"
+else
+  export PNPM_HOME="$HOME/.local/share/pnpm"
+fi
 case ":$PATH:" in
   *":$PNPM_HOME:"*) ;;
   *) export PATH="$PNPM_HOME:$PATH" ;;
 esac
 
 # ─── Android SDK ──────────────────────────────────────────────────────────────
-export ANDROID_HOME="$HOME/Library/Android/sdk"
+if [[ -n "$IS_MAC" ]]; then
+  export ANDROID_HOME="$HOME/Library/Android/sdk"
+else
+  export ANDROID_HOME="$HOME/Android/Sdk"
+fi
 export PATH="$PATH:$ANDROID_HOME/cmdline-tools/latest/bin"
 export PATH="$PATH:$ANDROID_HOME/platform-tools"
 
@@ -51,7 +75,12 @@ export PATH="$PATH:$HOME/.ticloud/bin"
 export PATH="$HOME/.local/bin:$PATH"
 
 # ─── Aliases ──────────────────────────────────────────────────────────────────
-alias ls='ls -FG'
+# ls の色付けフラグは BSD(macOS) と GNU(Linux) で異なる
+if [[ -n "$IS_MAC" ]]; then
+  alias ls='ls -FG'
+else
+  alias ls='ls -F --color=auto'
+fi
 alias ll='ls -alFh'
 
 alias k='kubectl'
@@ -64,17 +93,27 @@ alias gcm='git commit -m'
 alias gadd='git add'
 alias glog='git log --oneline'
 alias gitmerge='git merge'
-alias docker-rm='docker system prune && rm -rf ~/Library/Containers/com.docker.docker/Data/vms'
+
+# Docker のクリーンアップ (macOS は Docker Desktop の VM データも削除)
+if [[ -n "$IS_MAC" ]]; then
+  alias docker-rm='docker system prune && rm -rf ~/Library/Containers/com.docker.docker/Data/vms'
+else
+  alias docker-rm='docker system prune'
+fi
 
 # ─── Kiro shell integration ───────────────────────────────────────────────────
 [[ "$TERM_PROGRAM" == "kiro" ]] && . "$(kiro --locate-shell-integration-path zsh)"
 
 # ─── git-wt ───────────────────────────────────────────────────────────────────
-eval "$(git wt --init zsh)"
-git config wt.basedir "../{gitroot}-worktrees"
-git config --add wt.copy ".vscode/"
-git config --add wt.hook "npm install"
-git config --add wt.hook "go generate ./..."
+if command -v git-wt >/dev/null 2>&1 || git wt --version >/dev/null 2>&1; then
+  eval "$(git wt --init zsh)"
+  git config wt.basedir "../{gitroot}-worktrees"
+  git config --add wt.copy ".vscode/"
+  git config --add wt.hook "npm install"
+  git config --add wt.hook "go generate ./..."
+fi
 
 # ─── Prompt (Starship) ────────────────────────────────────────────────────────
-eval "$(starship init zsh)"
+if command -v starship >/dev/null 2>&1; then
+  eval "$(starship init zsh)"
+fi

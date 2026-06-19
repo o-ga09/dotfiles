@@ -43,6 +43,8 @@ cd ~/dotfiles
 `install.sh` creates symlinks from `~` / `~/.config/` to the files in this repo.  
 Existing files are automatically backed up with a `.bak` suffix.
 
+`.zshrc` は `$OSTYPE` で macOS / Linux を判定して分岐するため、**WSL Ubuntu でも同じ `install.sh` がそのまま使えます**（Homebrew, pnpm, Android SDK のパスや `ls` の色付けフラグを OS ごとに切り替え）。WSL ではターミナル自体は Windows 側の WezTerm を使うため、Ubuntu 内ではシェル設定のみ入れれば十分です。
+
 ### Windows
 
 ターミナルは **WezTerm**（macOS の Ghostty と極力同じ設定）。
