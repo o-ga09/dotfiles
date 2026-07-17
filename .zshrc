@@ -105,12 +105,14 @@ fi
 [[ "$TERM_PROGRAM" == "kiro" ]] && . "$(kiro --locate-shell-integration-path zsh)"
 
 # ─── git-wt ───────────────────────────────────────────────────────────────────
+# wt.hook はプロジェクトごとにパッケージマネージャ等が異なるため、ここでは設定しない。
+# 各リポジトリで `git config --add wt.hook "..."` を個別に設定すること。
 if command -v git-wt >/dev/null 2>&1 || git wt --version >/dev/null 2>&1; then
   eval "$(git wt --init zsh)"
-  git config wt.basedir "../{gitroot}-worktrees"
-  git config --add wt.copy ".vscode/"
-  git config --add wt.hook "npm install"
-  git config --add wt.hook "go generate ./..."
+  if git rev-parse --is-inside-work-tree >/dev/null 2>&1; then
+    git config wt.basedir "../{gitroot}-worktrees"
+    git config --get-all wt.copy 2>/dev/null | grep -qx ".vscode/" || git config --add wt.copy ".vscode/"
+  fi
 fi
 
 # ─── Prompt (Starship) ────────────────────────────────────────────────────────
