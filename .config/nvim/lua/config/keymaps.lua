@@ -7,3 +7,8 @@ vim.keymap.set("n", "<A-h>", "<C-w>h", { desc = "Go to Left Window" })
 vim.keymap.set("n", "<A-j>", "<C-w>j", { desc = "Go to Lower Window" })
 vim.keymap.set("n", "<A-k>", "<C-w>k", { desc = "Go to Upper Window" })
 vim.keymap.set("n", "<A-l>", "<C-w>l", { desc = "Go to Right Window" })
+
+-- バッファを閉じる: <leader>bd の 1 ストローク版（ウィンドウ分割は維持）
+vim.keymap.set("n", "<A-w>", function()
+  Snacks.bufdelete()
+end, { desc = "Delete Buffer" })
