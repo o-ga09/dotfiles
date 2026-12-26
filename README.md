@@ -11,6 +11,8 @@ dotfiles/
 ├── .bashrc            # Bash config (aliases, PS1, etc.)
 ├── .bash_profile      # Bash login shell (PATH exports)
 ├── .zshrc             # Zsh config
+├── .claude/
+│   └── CLAUDE.md      # Claude Code global instructions
 ├── .config/
 │   ├── nvim/          # Neovim (LazyVim-based)
 │   ├── ghostty/       # Ghostty terminal emulator (macOS)

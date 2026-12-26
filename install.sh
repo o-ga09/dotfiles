@@ -43,4 +43,9 @@ symlink "$DOTFILES_DIR/.config/lazygit"   "$HOME/.config/lazygit"
 symlink "$DOTFILES_DIR/.config/starship.toml" "$HOME/.config/starship.toml"
 symlink "$DOTFILES_DIR/.config/zsh"       "$HOME/.config/zsh"
 
+# ─── Claude Code ─────────────────────────────────────────────────────────────
+mkdir -p "$HOME/.claude"
+
+symlink "$DOTFILES_DIR/.claude/CLAUDE.md" "$HOME/.claude/CLAUDE.md"
+
 info "All done! 🎉"
